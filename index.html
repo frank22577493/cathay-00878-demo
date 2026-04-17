@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>00878 數位領薪機 ｜ 國泰投信 × 2026 高齡健康產業博覽會</title>
+
+<!-- Google Fonts：Noto Sans TC（高齡友善清晰中文字體） -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+
+<!-- Tailwind CSS Play CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'],
+        },
+        colors: {
+          cathay: {
+            green: {
+              50:  '#E8F7EE',
+              100: '#C6EBD3',
+              300: '#6DCF94',
+              500: '#00A859', // 國泰主綠
+              600: '#008A48',
+              700: '#006B35',
+              900: '#003D1E',
+            },
+            gold: {
+              300: '#FFD96A',
+              400: '#F5C542',
+              500: '#D4AF37', // 金幣金
+              700: '#A88A2B',
+            },
+          },
+        },
+        boxShadow: {
+          'atm': '0 20px 60px -10px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.4)',
+          'gold-glow': '0 0 32px rgba(245,197,66,0.6), 0 8px 24px rgba(0,0,0,0.3)',
+        }
+      }
+    }
+  }
+</script>
+
+<!-- Babel standalone：將 JSX 轉譯為 JS（demo 用途，上線應預先編譯） -->
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+
+<!-- ESM import map：集中管理 CDN 版本 -->
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+    "framer-motion": "https://esm.sh/framer-motion@11.3.19?deps=react@18.3.1,react-dom@18.3.1",
+    "qrcode.react": "https://esm.sh/qrcode.react@4.0.1?deps=react@18.3.1,react-dom@18.3.1"
+  }
+}
+</script>
+
+<style>
+  html, body, #root { height: 100%; margin: 0; }
+  body {
+    font-family: 'Noto Sans TC', system-ui, sans-serif;
+    background: #0a0f0d;
+    color: #1a2a1e;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+  /* 滑動條跨瀏覽器外觀（高齡友善：加粗軌道 + 大 thumb） */
+  input[type="range"].cathay-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 20px;
+    border-radius: 999px;
+    background: linear-gradient(to right,
+      #F5C542 0%,
+      #F5C542 var(--pct, 50%),
+      rgba(255,255,255,0.25) var(--pct, 50%),
+      rgba(255,255,255,0.25) 100%);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"].cathay-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #FFE58A, #D4AF37 60%, #8B6F1F);
+    border: 4px solid #fff;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.35), 0 0 0 3px rgba(212,175,55,0.5);
+    cursor: grab;
+  }
+  input[type="range"].cathay-slider::-moz-range-thumb {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #FFE58A, #D4AF37 60%, #8B6F1F);
+    border: 4px solid #fff;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.35), 0 0 0 3px rgba(212,175,55,0.5);
+    cursor: grab;
+  }
+  input[type="range"].cathay-slider::-webkit-slider-thumb:active { cursor: grabbing; }
+
+  /* ATM 視窗仿真拋光 */
+  .atm-shell {
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(245,250,247,0.88) 100%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  /* 光暈閃爍：金色脈動 */
+  @keyframes goldPulse {
+    0%,100% { box-shadow: 0 0 24px rgba(245,197,66,0.55), 0 10px 30px rgba(0,0,0,0.3); }
+    50%     { box-shadow: 0 0 48px rgba(245,197,66,0.95), 0 12px 36px rgba(0,0,0,0.35); }
+  }
+  .gold-pulse { animation: goldPulse 2s ease-in-out infinite; }
+
+  /* 暗轉亮背景交叉漸變 */
+  .bg-layer { position: absolute; inset: 0; background-size: cover; background-position: center; transition: opacity 1200ms ease; }
+
+  /* 減少動畫（a11y） */
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+
+  /* 當焦點可見時的高對比外框（鍵盤 / 搖桿） */
+  :focus-visible { outline: 4px solid #F5C542; outline-offset: 3px; border-radius: 8px; }
+
+  /* 金幣粒子 */
+  .coin-particle {
+    position: absolute;
+    width: 48px; height: 48px;
+    pointer-events: none;
+    font-size: 40px;
+    line-height: 1;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.35));
+    will-change: transform, opacity;
+  }
+</style>
+</head>
+<body>
+<div id="root" aria-live="polite"></div>
+
+<!--
+  =============================================================
+   00878 數位領薪機 · React Single-File Demo
+   專案：2026 高齡健康產業博覽會 × 國泰投信
+   - 場景切換：framer-motion
+   - 高齡友善：按鈕 ≥100px、主標 ≥40pt、高對比、焦點環
+   - 資源集中於 ASSETS，之後替換圖片只改 ASSETS 即可
+  =============================================================
+-->
+<script type="text/babel" data-type="module" data-presets="react">
+
+import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
+import { createRoot } from "react-dom/client";
+import { motion, AnimatePresence } from "framer-motion";
+import { QRCodeSVG } from "qrcode.react";
+
+/* ============================================================
+   ASSETS ── 圖片素材集中管理（替換圖片只動這裡即可）
+   ============================================================ */
+const ASSETS = {
+  bgDark:    "./bg_forest_dark.png",    // Scene 1 & 2 底圖：暗色森林
+  bgBright:  "./bg_forest_bright.png",  // Scene 3 底圖：明亮森林
+  esgBadge:  "./esg_badge.png",         // ESG 永續貢獻標章
+  logo00878: "./logo_00878.png",        // 00878 Logo
+  logoCathay:"./logo_cathay.jpeg",      // 國泰金控 Logo
+};
+
+/* ============================================================
+   BRAND ── 國泰 CI 配色 & 共用常數
+   ============================================================ */
+const BRAND = {
+  green:    "#00A859",
+  greenDk:  "#006B35",
+  gold:     "#F5C542",
+  goldDk:   "#D4AF37",
+};
+
+const QUARTERS = [
+  { month: 2,  label: "2月",  color: "from-emerald-500 to-emerald-700", ring: "ring-emerald-300" },
+  { month: 5,  label: "5月",  color: "from-sky-500 to-sky-700",         ring: "ring-sky-300" },
+  { month: 8,  label: "8月",  color: "from-rose-500 to-rose-700",       ring: "ring-rose-300" },
+  { month: 11, label: "11月", color: "from-amber-500 to-orange-600",    ring: "ring-amber-300" },
+];
+
+const DIVIDEND_RATE = 0.05; // 年化 5%（Scene 2 試算公式）
+
+/* ============================================================
+   Hook：useSound ── Web Audio API 生成音效（無須外部音檔）
+   ============================================================ */
+function useSound() {
+  const ctxRef = useRef(null);
+  const enabledRef = useRef(true);
+
+  const getCtx = () => {
+    if (!ctxRef.current) {
+      try {
+        ctxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+      } catch (e) { /* 不支援 */ }
+    }
+    return ctxRef.current;
+  };
+
+  const playClick = useCallback(() => {
+    if (!enabledRef.current) return;
+    const ctx = getCtx(); if (!ctx) return;
+    if (ctx.state === "suspended") ctx.resume();
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(880, t);
+    osc.frequency.exponentialRampToValueAtTime(440, t + 0.08);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.25, t + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t); osc.stop(t + 0.14);
+  }, []);
+
+  const playCoin = useCallback(() => {
+    if (!enabledRef.current) return;
+    const ctx = getCtx(); if (!ctx) return;
+    if (ctx.state === "suspended") ctx.resume();
+    const t = ctx.currentTime;
+    // 兩顆疊加模擬金屬清脆感
+    [0, 0.06].forEach((offset, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = i === 0 ? "triangle" : "sine";
+      const base = 1800 + Math.random() * 600;
+      osc.frequency.setValueAtTime(base, t + offset);
+      osc.frequency.exponentialRampToValueAtTime(base * 0.5, t + offset + 0.22);
+      gain.gain.setValueAtTime(0.0001, t + offset);
+      gain.gain.exponentialRampToValueAtTime(0.22, t + offset + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + offset + 0.28);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t + offset); osc.stop(t + offset + 0.3);
+    });
+  }, []);
+
+  const toggle = useCallback(() => {
+    enabledRef.current = !enabledRef.current;
+    return enabledRef.current;
+  }, []);
+
+  return { playClick, playCoin, toggle, enabledRef };
+}
+
+/* ============================================================
+   Component：BackgroundLayer ── 暗 / 亮背景交叉淡變
+   ============================================================ */
+function BackgroundLayer({ bright }) {
+  return (
+    <div className="fixed inset-0 overflow-hidden -z-10" aria-hidden="true">
+      <div
+        className="bg-layer"
+        style={{ backgroundImage: `url(${ASSETS.bgDark})`, opacity: bright ? 0 : 1 }}
+      />
+      <div
+        className="bg-layer"
+        style={{ backgroundImage: `url(${ASSETS.bgBright})`, opacity: bright ? 1 : 0 }}
+      />
+      {/* 可讀性加強覆蓋層：暗場景稍微加深、亮場景留通透 */}
+      <div
+        className="absolute inset-0 transition-opacity duration-1000"
+        style={{
+          background: bright
+            ? "radial-gradient(ellipse at center, rgba(255,255,255,0) 0%, rgba(0,40,20,0.15) 100%)"
+            : "radial-gradient(ellipse at center, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.55) 100%)",
+        }}
+      />
+    </div>
+  );
+}
+
+/* ============================================================
+   Component：TopBar ── 品牌列（logo + 音效切換）
+   ============================================================ */
+function TopBar({ soundOn, onToggleSound }) {
+  return (
+    <div className="fixed top-0 inset-x-0 z-40 flex items-center justify-between px-4 py-3 sm:px-8 sm:py-5 pointer-events-none">
+      <div className="flex items-center gap-3 pointer-events-auto bg-white/85 backdrop-blur rounded-2xl shadow-md px-4 py-2">
+        <img src={ASSETS.logoCathay} alt="國泰金控" className="h-10 sm:h-12 w-auto rounded" />
+        <div className="hidden sm:block h-8 w-px bg-gray-300" />
+        <img src={ASSETS.logo00878} alt="00878 國泰永續高股息 ETF" className="hidden sm:block h-10 w-auto" />
+      </div>
+      <button
+        type="button"
+        onClick={onToggleSound}
+        aria-label={soundOn ? "關閉音效" : "開啟音效"}
+        className="pointer-events-auto min-w-[56px] min-h-[56px] rounded-2xl bg-white/85 backdrop-blur shadow-md flex items-center justify-center text-3xl hover:bg-white focus-visible:ring-4 focus-visible:ring-cathay-gold-400 transition"
+      >
+        {soundOn ? "🔊" : "🔇"}
+      </button>
+    </div>
+  );
+}
+
+/* ============================================================
+   Component：ATMFrame ── 仿 ATM 視窗外殼（Scene 1 / 2 共用）
+   ============================================================ */
+function ATMFrame({ children, title = "00878 數位領薪機", className = "" }) {
+  return (
+    <div className={`atm-shell shadow-atm rounded-[32px] border-[6px] border-cathay-gold-500 overflow-hidden ${className}`}>
+      <div className="bg-gradient-to-r from-cathay-green-700 to-cathay-green-500 px-6 py-3 flex items-center gap-3 text-white">
+        <img src={ASSETS.logoCathay} alt="" className="h-9 w-9 rounded bg-white p-1" />
+        <span className="text-xl sm:text-2xl font-bold tracking-wide">{title}</span>
+        <span className="ml-auto flex gap-1.5">
+          <i className="block w-3 h-3 rounded-full bg-red-400"></i>
+          <i className="block w-3 h-3 rounded-full bg-yellow-300"></i>
+          <i className="block w-3 h-3 rounded-full bg-green-300"></i>
+        </span>
+      </div>
+      <div className="p-6 sm:p-10">{children}</div>
+    </div>
+  );
+}
+
+/* ============================================================
+   Component：Scene 1 ── 首頁領取
+   ============================================================ */
+function Scene1({ onNext, playClick }) {
+  return (
+    <motion.section
+      key="scene-1"
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -24 }}
+      transition={{ duration: 0.7, ease: "easeOut" }}
+      className="min-h-screen w-full flex items-center justify-center px-4 py-24"
+    >
+      <div className="w-full max-w-3xl">
+        <ATMFrame>
+          <div className="text-center space-y-8">
+            <p className="text-cathay-green-700 text-2xl sm:text-3xl font-bold">
+              叮！您有一筆配息入帳通知
+            </p>
+            <h1 className="text-[40pt] sm:text-[56pt] leading-tight font-black text-cathay-green-900">
+              您的 <span className="text-cathay-green-600">00878</span><br />
+              退休俸已入帳
+            </h1>
+            <p className="text-xl sm:text-2xl text-gray-600 font-medium">
+              季季配息・長期持有・安心退休
+            </p>
+
+            <button
+              type="button"
+              onClick={() => { playClick(); onNext(); }}
+              aria-label="點擊領取配息"
+              className="gold-pulse inline-flex items-center justify-center gap-3
+                         min-w-[320px] min-h-[120px] px-10 py-6 mt-4
+                         text-[40pt] font-black text-cathay-green-900
+                         bg-gradient-to-b from-cathay-gold-300 via-cathay-gold-400 to-cathay-gold-700
+                         rounded-3xl border-4 border-white
+                         hover:scale-[1.03] active:scale-[0.98] transition-transform
+                         focus-visible:ring-4 focus-visible:ring-cathay-gold-400"
+            >
+              <span aria-hidden="true">💰</span>
+              <span>點擊領取</span>
+            </button>
+
+            <p className="text-base sm:text-lg text-gray-500 pt-2">
+              本示意為 2026 高齡健康產業博覽會互動體驗，非實際交易
+            </p>
+          </div>
+        </ATMFrame>
+      </div>
+    </motion.section>
+  );
+}
+
+/* ============================================================
+   Component：QuarterButton ── 季度大按鈕
+   ============================================================ */
+function QuarterButton({ q, selected, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selected}
+      aria-label={`選擇 ${q.label} 配息`}
+      className={`relative min-h-[140px] w-full rounded-3xl
+                  bg-gradient-to-br ${q.color}
+                  border-[6px] ${selected ? "border-cathay-gold-400" : "border-white/90"}
+                  shadow-[0_10px_0_rgba(0,0,0,0.15),0_16px_30px_rgba(0,0,0,0.25)]
+                  text-white font-black text-[48pt] leading-none
+                  hover:-translate-y-1 active:translate-y-1 transition-transform
+                  focus-visible:ring-4 focus-visible:ring-cathay-gold-400
+                  ${selected ? "ring-4 " + q.ring : ""}`}
+    >
+      <span className="absolute inset-y-0 left-0 w-5 bg-cathay-gold-500 rounded-l-3xl"></span>
+      <span className="relative drop-shadow-[0_3px_0_rgba(0,0,0,0.35)]">{q.label}</span>
+      {selected && (
+        <span className="absolute -top-3 -right-3 bg-cathay-gold-400 text-cathay-green-900 rounded-full w-12 h-12 flex items-center justify-center text-2xl font-black border-4 border-white">✓</span>
+      )}
+    </button>
+  );
+}
+
+/* ============================================================
+   Component：CoinBurst ── 金幣噴發動畫
+   ============================================================ */
+function CoinBurst({ trigger }) {
+  // 每次 trigger 變化時產生一批粒子
+  const [particles, setParticles] = useState([]);
+
+  useEffect(() => {
+    if (trigger === 0) return;
+    const count = 14;
+    const batch = Array.from({ length: count }).map((_, i) => ({
+      id: `${trigger}-${i}`,
+      angle: (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5,
+      distance: 140 + Math.random() * 160,
+      delay: Math.random() * 0.12,
+      rotate: (Math.random() - 0.5) * 720,
+      emoji: Math.random() > 0.3 ? "🪙" : "💰",
+    }));
+    setParticles((prev) => [...prev, ...batch]);
+    // 清理（避免累積）
+    const t = setTimeout(() => {
+      setParticles((prev) => prev.filter((p) => !batch.find((b) => b.id === p.id)));
+    }, 1400);
+    return () => clearTimeout(t);
+  }, [trigger]);
+
+  return (
+    <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true">
+      <AnimatePresence>
+        {particles.map((p) => {
+          const dx = Math.cos(p.angle) * p.distance;
+          const dy = Math.sin(p.angle) * p.distance - 60; // 稍微向上
+          return (
+            <motion.div
+              key={p.id}
+              className="coin-particle"
+              initial={{ x: 0, y: 0, opacity: 0, scale: 0.4, rotate: 0 }}
+              animate={{ x: dx, y: dy, opacity: [0, 1, 1, 0], scale: [0.4, 1.1, 1, 0.8], rotate: p.rotate }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 1.1, delay: p.delay, ease: "easeOut" }}
+            >
+              {p.emoji}
+            </motion.div>
+          );
+        })}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/* ============================================================
+   Component：Scene 2 ── 季度選擇 + 金額滑動條 + 試算
+   ============================================================ */
+function Scene2({ onNext, playClick, playCoin }) {
+  const [selectedQ, setSelectedQ] = useState(5);
+  const [amount, setAmount] = useState(300000); // 預設 30 萬
+  const [burstTrigger, setBurstTrigger] = useState(0);
+  const lastTierRef = useRef(0);
+
+  const annual = Math.round(amount * DIVIDEND_RATE);
+  const perQuarter = Math.round(annual / 4);
+
+  const fmt = (n) => n.toLocaleString("zh-TW");
+
+  // 滑動時：依照投入級距觸發金幣噴發 & 音效
+  useEffect(() => {
+    const tier = Math.floor(amount / 100000); // 每 10 萬一個級距
+    if (tier !== lastTierRef.current) {
+      lastTierRef.current = tier;
+      setBurstTrigger((x) => x + 1);
+      playCoin();
+    }
+  }, [amount, playCoin]);
+
+  const handleQuarter = (m) => { playClick(); setSelectedQ(m); };
+
+  return (
+    <motion.section
+      key="scene-2"
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -24 }}
+      transition={{ duration: 0.7, ease: "easeOut" }}
+      className="min-h-screen w-full flex items-center justify-center px-4 py-24"
+    >
+      <div className="w-full max-w-5xl relative">
+        <CoinBurst trigger={burstTrigger} />
+        <ATMFrame title="步驟 2：選擇領薪季度與試算">
+          <div className="space-y-8">
+            <h2 className="text-center text-[40pt] sm:text-[52pt] font-black text-cathay-green-700 leading-tight">
+              請選擇領薪季度
+            </h2>
+
+            <div className="grid grid-cols-2 gap-5 sm:gap-8">
+              {QUARTERS.map((q) => (
+                <QuarterButton
+                  key={q.month}
+                  q={q}
+                  selected={selectedQ === q.month}
+                  onClick={() => handleQuarter(q.month)}
+                />
+              ))}
+            </div>
+
+            {/* 金額滑動條區 */}
+            <div className="bg-cathay-green-50 rounded-3xl p-6 sm:p-8 border-4 border-cathay-green-100 space-y-5">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <label htmlFor="amount" className="text-2xl sm:text-3xl font-bold text-cathay-green-900">
+                  請設定投入金額
+                </label>
+                <div className="text-right">
+                  <div className="text-gray-500 text-base">目前投入</div>
+                  <div className="text-[32pt] font-black text-cathay-green-700 leading-none">
+                    NT$ {fmt(amount)}
+                  </div>
+                </div>
+              </div>
+
+              <input
+                id="amount"
+                type="range"
+                min="0"
+                max="1000000"
+                step="10000"
+                value={amount}
+                onChange={(e) => setAmount(Number(e.target.value))}
+                className="cathay-slider"
+                style={{ "--pct": `${(amount / 1000000) * 100}%` }}
+                aria-valuemin="0"
+                aria-valuemax="1000000"
+                aria-valuenow={amount}
+                aria-valuetext={`新台幣 ${fmt(amount)} 元`}
+              />
+              <div className="flex justify-between text-lg font-bold text-gray-600">
+                <span>0</span>
+                <span>25 萬</span>
+                <span>50 萬</span>
+                <span>75 萬</span>
+                <span>100 萬</span>
+              </div>
+            </div>
+
+            {/* 試算卡 */}
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="rounded-3xl bg-gradient-to-br from-cathay-gold-300 to-cathay-gold-500 p-6 text-center border-4 border-white shadow-lg">
+                <div className="text-lg sm:text-xl font-bold text-cathay-green-900/80">預估年配息總額</div>
+                <div className="text-[40pt] sm:text-[52pt] font-black text-cathay-green-900 leading-none mt-1">
+                  ${fmt(annual)}
+                </div>
+                <div className="text-sm sm:text-base text-cathay-green-900/70 mt-2">
+                  假設年化配息率 5%（示意值，非承諾）
+                </div>
+              </div>
+              <div className="rounded-3xl bg-white/90 p-6 text-center border-4 border-cathay-green-500 shadow-lg">
+                <div className="text-lg sm:text-xl font-bold text-cathay-green-700">
+                  每季（{selectedQ}月）可領
+                </div>
+                <div className="text-[40pt] sm:text-[52pt] font-black text-cathay-green-700 leading-none mt-1">
+                  ${fmt(perQuarter)}
+                </div>
+                <div className="text-sm sm:text-base text-gray-500 mt-2">
+                  2、5、8、11 月 季季配息入帳
+                </div>
+              </div>
+            </div>
+
+            <div className="text-center pt-2">
+              <button
+                type="button"
+                onClick={() => { playClick(); onNext(); }}
+                className="gold-pulse inline-flex items-center justify-center gap-3
+                           min-w-[320px] min-h-[110px] px-10 py-5
+                           text-[36pt] font-black text-cathay-green-900
+                           bg-gradient-to-b from-cathay-gold-300 via-cathay-gold-400 to-cathay-gold-700
+                           rounded-3xl border-4 border-white
+                           hover:scale-[1.03] active:scale-[0.98] transition-transform
+                           focus-visible:ring-4 focus-visible:ring-cathay-gold-400"
+              >
+                下一步 ➜
+              </button>
+            </div>
+          </div>
+        </ATMFrame>
+      </div>
+    </motion.section>
+  );
+}
+
+/* ============================================================
+   Component：Scene 3 ── 電子化轉化 + ESG + QR Code
+   ============================================================ */
+function Scene3({ onRestart, onSwitch, switched, playClick }) {
+  return (
+    <motion.section
+      key="scene-3"
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -24 }}
+      transition={{ duration: 0.7, ease: "easeOut" }}
+      className="min-h-screen w-full flex items-center justify-center px-4 py-24"
+    >
+      <div className="w-full max-w-3xl">
+        <ATMFrame title="步驟 3：一起守護地球">
+          <div className="text-center space-y-8">
+            {!switched ? (
+              <>
+                <div className="text-6xl sm:text-7xl">🌏💚</div>
+                <h2 className="text-[40pt] sm:text-[52pt] leading-tight font-black text-cathay-green-700">
+                  一起守護地球！
+                </h2>
+                <p className="text-2xl sm:text-3xl font-bold text-cathay-green-900">
+                  切換為「電子配息通知書」
+                </p>
+                <p className="text-lg sm:text-xl text-gray-600 leading-relaxed max-w-xl mx-auto">
+                  每份電子通知書可減少 <span className="font-black text-cathay-green-700">8 克</span> 碳排放。<br />
+                  您的選擇，讓森林繼續呼吸。
+                </p>
+                <button
+                  type="button"
+                  onClick={() => { playClick(); onSwitch(); }}
+                  className="gold-pulse inline-flex items-center justify-center gap-3
+                             min-w-[320px] min-h-[120px] px-10 py-6
+                             text-[36pt] font-black text-cathay-green-900
+                             bg-gradient-to-b from-cathay-gold-300 via-cathay-gold-400 to-cathay-gold-700
+                             rounded-3xl border-4 border-white
+                             hover:scale-[1.03] active:scale-[0.98] transition-transform
+                             focus-visible:ring-4 focus-visible:ring-cathay-gold-400"
+                >
+                  🌱 立即切換
+                </button>
+              </>
+            ) : (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.8, ease: "easeOut" }}
+                className="space-y-6"
+              >
+                <motion.img
+                  src={ASSETS.esgBadge}
+                  alt="ESG 永續貢獻標章"
+                  className="mx-auto w-48 h-48 sm:w-56 sm:h-56 drop-shadow-2xl"
+                  initial={{ rotate: -30, scale: 0 }}
+                  animate={{ rotate: 0, scale: 1 }}
+                  transition={{ type: "spring", stiffness: 180, damping: 14, delay: 0.2 }}
+                />
+                <h2 className="text-[40pt] sm:text-[48pt] font-black text-cathay-green-700 leading-tight">
+                  恭喜！您已獲得<br/>ESG 永續貢獻標章
+                </h2>
+                <p className="text-xl sm:text-2xl text-cathay-green-900 font-bold">
+                  感謝您參與國泰投信永續環保行動
+                </p>
+
+                {/* QR Code 區 */}
+                <div className="inline-block bg-white rounded-3xl p-6 border-4 border-cathay-green-500 shadow-lg">
+                  <QRCodeSVG
+                    value="https://www.cathaysite.com.tw/fund/00878"
+                    size={200}
+                    level="H"
+                    bgColor="#ffffff"
+                    fgColor={BRAND.greenDk}
+                    includeMargin={false}
+                    imageSettings={{
+                      src: ASSETS.logoCathay,
+                      height: 40, width: 40, excavate: true,
+                    }}
+                  />
+                  <div className="text-base text-gray-600 font-bold mt-3">
+                    掃描了解 00878 更多資訊
+                  </div>
+                </div>
+
+                <div className="pt-2 flex flex-col sm:flex-row gap-4 items-center justify-center">
+                  <button
+                    type="button"
+                    onClick={() => { playClick(); onRestart(); }}
+                    className="inline-flex items-center justify-center
+                               min-w-[280px] min-h-[100px] px-8 py-5
+                               text-[32pt] font-black text-white
+                               bg-gradient-to-b from-cathay-green-500 to-cathay-green-700
+                               rounded-3xl border-4 border-white shadow-gold-glow
+                               hover:scale-[1.03] active:scale-[0.98] transition-transform
+                               focus-visible:ring-4 focus-visible:ring-cathay-gold-400"
+                  >
+                    🎁 領取獎勵
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </div>
+        </ATMFrame>
+      </div>
+    </motion.section>
+  );
+}
+
+/* ============================================================
+   Main App ── 場景調度
+   ============================================================ */
+function App() {
+  const [scene, setScene] = useState(1); // 1 | 2 | 3
+  const [switched, setSwitched] = useState(false); // Scene 3 是否已切換為電子化
+  const [soundOn, setSoundOn] = useState(true);
+
+  const { playClick, playCoin, toggle, enabledRef } = useSound();
+
+  // 背景亮度：Scene 3 切換後才轉亮
+  const bgBright = scene === 3 && switched;
+
+  const restart = () => { setScene(1); setSwitched(false); };
+
+  const handleToggleSound = () => {
+    const now = toggle();
+    setSoundOn(now);
+  };
+
+  return (
+    <div className="relative min-h-screen">
+      <BackgroundLayer bright={bgBright} />
+      <TopBar soundOn={soundOn} onToggleSound={handleToggleSound} />
+
+      {/* 步驟指示器 */}
+      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 bg-white/85 backdrop-blur rounded-full px-5 py-3 shadow-md">
+        {[1, 2, 3].map((n) => (
+          <React.Fragment key={n}>
+            <div className={`w-10 h-10 rounded-full flex items-center justify-center text-lg font-black
+              ${scene >= n ? "bg-cathay-green-500 text-white" : "bg-gray-200 text-gray-500"}`}>
+              {n}
+            </div>
+            {n < 3 && <div className={`w-8 h-1 rounded-full ${scene > n ? "bg-cathay-green-500" : "bg-gray-200"}`} />}
+          </React.Fragment>
+        ))}
+      </div>
+
+      <AnimatePresence mode="wait">
+        {scene === 1 && (
+          <Scene1 key="s1" onNext={() => setScene(2)} playClick={playClick} />
+        )}
+        {scene === 2 && (
+          <Scene2 key="s2" onNext={() => setScene(3)} playClick={playClick} playCoin={playCoin} />
+        )}
+        {scene === 3 && (
+          <Scene3
+            key="s3"
+            switched={switched}
+            onSwitch={() => setSwitched(true)}
+            onRestart={restart}
+            playClick={playClick}
+          />
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+const root = createRoot(document.getElementById("root"));
+root.render(<App />);
+</script>
+</body>
+</html>
